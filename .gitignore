@@ -16,6 +16,9 @@ frontend/out/
 frontend/build/
 frontend/next-env.d.ts
 
+# Local in-process database
+backend/.data/
+
 # Logs & OS artifacts
 *.log
 npm-debug.log*

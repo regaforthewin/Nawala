@@ -33,8 +33,21 @@ jobs:
         run: npm run lint
 
   backend:
-    name: Backend Syntax & Health Smoke Check
+    name: Backend Tests & Smoke Check
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: nawala
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: ./backend
@@ -55,10 +68,19 @@ jobs:
       - name: Syntax check
         run: npm run check
 
-      - name: Health endpoint smoke test
+      - name: Run tests
+        run: npm test
+
+      - name: Smoke test against PostgreSQL
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/nawala
         run: |
+          npm run db:migrate
+          npm run db:seed
           node src/index.js &
           SERVER_PID=$!
           sleep 2
           curl -f http://localhost:5000/api/health
+          curl -f http://localhost:5000/api/listings/kebun-raya-bogor
+          curl -f "http://localhost:5000/api/listings?province=Bali&tag=sunset"
           kill $SERVER_PID

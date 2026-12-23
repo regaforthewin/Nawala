@@ -3,12 +3,10 @@
 > **Rule:** Every AI agent session MUST update this file before concluding so another session or model can resume seamlessly.
 
 ## Current Status
-- **Phase:** Step 1 of 6 — domain schema and API contract designed; no domain routes implemented yet
-- **Active Branch:** `feat/domain-schema-contract`
-- **Last Verified:** 2026-12-23
-  - Frontend `npm run lint` and `npm run build` pass (run before the `.gitignore` change; no frontend code changed since)
-  - Backend `npm run check` passes; `200`, `400`, `404` and `413` responses are JSON
-  - `001_init.sql` applies cleanly and its constraints hold in PGlite 0.6.4 (not yet run on a PostgreSQL server)
+- **Phase:** Step 2 of 6 — database layer and listings API implemented
+- **Active Branch:** `feat/listings-api`, stacked on `feat/domain-schema-contract` (merge that PR first)
+- **Last Verified:** 2026-12-23 — backend `npm run check` and `npm test` (16 tests) pass; migrate, seed and serve work locally with in-process PostgreSQL
+- **Not yet verified:** the `pg` driver against a real PostgreSQL server; the CI smoke test covers this on the first PR
 
 ---
 
@@ -26,12 +24,13 @@
 - [x] Listings, itineraries and AI generation endpoints specified in `API_CONTRACT.md`
 - [x] Backend returns JSON for unknown routes, malformed JSON, oversized bodies and unexpected errors
 - [x] `frontend/.env.example` is no longer ignored by git, so the README setup works on a fresh clone
+- [x] Migration runner, 31 curated listings in four provinces, listings API, backend tests in CI
 
 ---
 
 ## Active Branch & Unfinished Tasks
-1. ~~Schema and API contract~~ (this branch)
-2. Database connection, migration runner, seed data, listings API and backend tests
+1. ~~Schema and API contract~~ (`feat/domain-schema-contract`)
+2. ~~Database layer, seed data, listings API and backend tests~~ (`feat/listings-api`)
 3. Listing browse and detail pages
 4. Itinerary API and builder UI
 5. Gemini itinerary generation
@@ -43,13 +42,14 @@
 - A Gemini API key is needed to verify step 5 against the real service.
 - Docker Hub timed out on this machine on 2026-12-23. `psql` here is a lerd shim that tries to download a PostGIS image; use PGlite for tests that need Postgres.
 - The `gh` CLI is not installed, so PRs must be opened on GitHub.
-- CI has no automated tests yet, only lint, build, syntax and health checks.
+- Seed prices and coordinates are estimates and need checking before launch. Listings have no photos yet.
+- The frontend has no automated tests yet.
 
 ---
 
 ## Exact Next Prompt for Next Session
 ```text
 Read AGENTS.md, HANDOFF.md, and API_CONTRACT.md first.
-Implement step 2 on a new branch `feat/listings-api`: a PostgreSQL connection using DATABASE_URL, a migration runner for backend/db/migrations, curated Indonesia seed data, and the three listings endpoints exactly as specified in API_CONTRACT.md.
-Add backend tests that run against PGlite, run them in CI, and mark the endpoints as implemented in API_CONTRACT.md.
+Read frontend/AGENTS.md and the relevant guides in frontend/node_modules/next/dist/docs/ before writing Next.js code.
+Implement step 3 on a new branch `feat/listing-pages`, stacked on `feat/listings-api`: a listing browse page with search, filters and pagination in the URL, and a detail page per listing. All requests go through src/lib/api.ts. Label prices as estimates, and handle loading, empty, not-found and backend-offline states.
 ```

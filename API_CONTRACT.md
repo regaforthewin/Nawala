@@ -33,6 +33,7 @@ Base URL (Local): `http://localhost:5000`
 | Endpoint | State |
 |---|---|
 | `GET /api/health` | Implemented |
+| `GET /api/listings`, `GET /api/listings/:slug`, `GET /api/listing-filters` | Implemented |
 | Everything else | Specified, not implemented |
 
 ---
@@ -49,7 +50,7 @@ Base URL (Local): `http://localhost:5000`
 
 ## 2. Listings (read-only)
 
-Listings are curated by the team and loaded from seed data. There is no public write endpoint.
+Listings are curated by the team and loaded from seed data. There is no public write endpoint. Prices are rough estimates for domestic visitors and coordinates are approximate, so clients must label prices as estimates.
 
 ### Types
 ```ts
@@ -102,13 +103,13 @@ Results are ordered by name, then id. Filters combine with AND.
 ```json
 { "items": [], "page": 1, "pageSize": 12, "total": 0 }
 ```
-`items` is `ListingSummary[]`. **Errors:** `400`
+`items` is `ListingSummary[]`. **Errors:** `400`, `503`
 
 ### `GET /api/listings/:slug`
-**`200 OK`** returns a `Listing`. **Errors:** `404`
+**`200 OK`** returns a `Listing`. **Errors:** `404`, `503`
 
 ### `GET /api/listing-filters`
-Values that have at least one published listing, sorted alphabetically.
+Values that have at least one published listing, sorted alphabetically. **Errors:** `503`
 
 **`200 OK`**
 ```json
