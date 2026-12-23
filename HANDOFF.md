@@ -3,13 +3,12 @@
 > **Rule:** Every AI agent session MUST update this file before concluding so another session or model can resume seamlessly.
 
 ## Current Status
-- **Phase:** Step 5 of 6 — AI itinerary generation implemented
-- **Active Branch:** `feat/ai-itineraries`. Branches are stacked; merge the PRs in this order: `feat/domain-schema-contract`, `feat/listings-api`, `feat/listing-pages`, `feat/itineraries`, `feat/ai-itineraries`.
+- **Phase:** Step 6 of 6 — code complete; not merged, not deployed
+- **Active Branch:** `chore/e2e-and-deploy`, which contains all the work. The branches are stacked: `feat/domain-schema-contract`, `feat/listings-api`, `feat/listing-pages`, `feat/itineraries`, `feat/ai-itineraries`, `chore/e2e-and-deploy`.
 - **Last Verified:** 2026-12-23
   - Backend: `npm run check` and `npm test` (41 tests), in-process and against PostgreSQL 16
-  - Frontend: `npm run lint`, `npm test` (8 tests), `npm run build`
-  - Built app in headless Chromium: listings, trips and AI planning, on desktop and mobile widths, including with the backend stopped
-- **Not yet verified:** AI planning against the real Gemini service. It was tested with the real SDK and a fake server, because no API key was available.
+  - Frontend: `npm run lint`, `npm test` (8 tests), `npm run build`, `npm run test:e2e` (8 browser tests, run twice)
+- **Not yet verified:** the GitHub Actions workflow, which has not run yet, and AI planning against the real Gemini service (tested with the real SDK and a fake server)
 
 ---
 
@@ -31,6 +30,7 @@
 - [x] `/listings` with search, filters and pagination in the URL, and `/listings/[slug]`
 - [x] Itinerary API with separate view and edit links, `/trips/new`, and the `/trips/[token]` builder
 - [x] AI itineraries with Gemini: `POST /api/itineraries/generate` and the AI form on `/trips/new`
+- [x] Browser tests in CI, and a deployment guide in `README.md`
 
 ---
 
@@ -40,7 +40,13 @@
 3. ~~Listing browse and detail pages~~ (`feat/listing-pages`)
 4. ~~Itinerary API and builder UI~~ (`feat/itineraries`)
 5. ~~Gemini itinerary generation~~ (`feat/ai-itineraries`)
-6. End-to-end checks, polish and deployment
+6. ~~Browser tests and deployment guide~~ (`chore/e2e-and-deploy`)
+
+Remaining, and needing the project owner:
+- Open and merge the PRs, and fix anything CI reports.
+- Set `GEMINI_API_KEY` and judge the quality of real AI plans.
+- Check the facts in `backend/db/seeds/listings.js`, and add photos.
+- Choose hosting and deploy.
 
 ---
 
@@ -52,12 +58,14 @@
 - `/listings/<unknown>` and `/trips/<unknown>` show a not-found page with status `200` and a `noindex` tag, because Next.js has already started streaming.
 - A lost edit link cannot be recovered, and trips are never deleted automatically.
 - Rate limits are kept in memory, so they reset on restart and apply per backend instance. Set `TRUST_PROXY` when deploying behind a proxy.
-- Frontend tests cover helper functions only; browser checks were run by hand.
+- Next.js keeps the previous page mounted but hidden, so browser tests should look inside `getByRole("main")` or a named region.
 
 ---
 
 ## Exact Next Prompt for Next Session
 ```text
 Read AGENTS.md, HANDOFF.md, and API_CONTRACT.md first.
-Implement step 6 on a new branch `chore/e2e-and-deploy`, stacked on `feat/ai-itineraries`: browser tests in CI and a deployment guide.
+The code is complete on `chore/e2e-and-deploy`. Check whether its PR has passed CI and fix any failures.
+If GEMINI_API_KEY is set in backend/.env, generate several real plans (different provinces, lengths, budgets, and both languages), judge them against the rules in backend/src/planning.js, and improve the prompt where they fall short.
+Then follow the Deployment section of README.md for the hosts the project owner has chosen.
 ```

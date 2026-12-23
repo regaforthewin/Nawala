@@ -33,6 +33,7 @@ Each workspace manages its own `package.json`, `package-lock.json`, `node_module
 - **ES Modules Only:** Use `import`/`export` syntax (`"type": "module"` in `package.json`).
 - **Clean REST JSON:** Always return consistent JSON payloads with appropriate HTTP status codes.
 - **CORS & Config:** Configure `cors` via `FRONTEND_URL` and server port via `PORT` in `.env`.
+- **Private Links:** Itinerary tokens work like passwords. Never log them or store them unhashed.
 - **Contract First:** Any new or modified endpoint must be documented in `API_CONTRACT.md` in the same PR.
 
 ---
