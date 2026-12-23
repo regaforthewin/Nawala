@@ -7,7 +7,7 @@ on:
 
 jobs:
   frontend:
-    name: Frontend Build & Lint
+    name: Frontend Build, Lint & Tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,6 +31,9 @@ jobs:
 
       - name: Run linter
         run: npm run lint
+
+      - name: Run tests
+        run: npm test
 
   backend:
     name: Backend Tests & Smoke Check

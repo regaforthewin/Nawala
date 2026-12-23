@@ -3,9 +3,12 @@
 > **Rule:** Every AI agent session MUST update this file before concluding so another session or model can resume seamlessly.
 
 ## Current Status
-- **Phase:** Step 2 of 6 — database layer and listings API implemented
-- **Active Branch:** `feat/listings-api`, stacked on `feat/domain-schema-contract` (merge that PR first)
-- **Last Verified:** 2026-12-23 — backend `npm run check` and `npm test` (16 tests) pass; migrate, seed and serve work locally with in-process PostgreSQL
+- **Phase:** Step 3 of 6 — listing browse and detail pages implemented
+- **Active Branch:** `feat/listing-pages`, stacked on `feat/listings-api`, which is stacked on `feat/domain-schema-contract`. Merge the PRs in that order.
+- **Last Verified:** 2026-12-23
+  - Backend: `npm run check` and `npm test` (16 tests)
+  - Frontend: `npm run lint`, `npm test` (5 tests), `npm run build`
+  - Built app in headless Chromium: search, filters, pagination, back button, detail, not-found, mobile width, and backend stopped
 - **Not yet verified:** the `pg` driver against a real PostgreSQL server; the CI smoke test covers this on the first PR
 
 ---
@@ -25,13 +28,14 @@
 - [x] Backend returns JSON for unknown routes, malformed JSON, oversized bodies and unexpected errors
 - [x] `frontend/.env.example` is no longer ignored by git, so the README setup works on a fresh clone
 - [x] Migration runner, 31 curated listings in four provinces, listings API, backend tests in CI
+- [x] `/listings` with search, filters and pagination in the URL, and `/listings/[slug]`
 
 ---
 
 ## Active Branch & Unfinished Tasks
 1. ~~Schema and API contract~~ (`feat/domain-schema-contract`)
 2. ~~Database layer, seed data, listings API and backend tests~~ (`feat/listings-api`)
-3. Listing browse and detail pages
+3. ~~Listing browse and detail pages~~ (`feat/listing-pages`)
 4. Itinerary API and builder UI
 5. Gemini itinerary generation
 6. End-to-end checks, polish and deployment
@@ -42,8 +46,9 @@
 - A Gemini API key is needed to verify step 5 against the real service.
 - Docker Hub timed out on this machine on 2026-12-23. `psql` here is a lerd shim that tries to download a PostGIS image; use PGlite for tests that need Postgres.
 - The `gh` CLI is not installed, so PRs must be opened on GitHub.
-- Seed prices and coordinates are estimates and need checking before launch. Listings have no photos yet.
-- The frontend has no automated tests yet.
+- Seed prices and coordinates are estimates and need checking before launch. Listings have no photos yet, and the UI ignores `imageUrl` until they do.
+- `/listings/<unknown>` shows a not-found page with status `200` and a `noindex` tag, because Next.js has already started streaming.
+- Frontend tests cover helper functions only; browser checks were run by hand.
 
 ---
 
@@ -51,5 +56,5 @@
 ```text
 Read AGENTS.md, HANDOFF.md, and API_CONTRACT.md first.
 Read frontend/AGENTS.md and the relevant guides in frontend/node_modules/next/dist/docs/ before writing Next.js code.
-Implement step 3 on a new branch `feat/listing-pages`, stacked on `feat/listings-api`: a listing browse page with search, filters and pagination in the URL, and a detail page per listing. All requests go through src/lib/api.ts. Label prices as estimates, and handle loading, empty, not-found and backend-offline states.
+Implement step 4 on a new branch `feat/itineraries`, stacked on `feat/listing-pages`: the itinerary endpoints in API_CONTRACT.md section 3 with tests, then a page to create a trip and `/trips/[token]` to edit it (edit link) or read it (view link). Never log tokens.
 ```

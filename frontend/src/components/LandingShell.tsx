@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Compass } from "lucide-react";
+import Link from "next/link";
 import { BackendStatusBadge } from "@/components/BackendStatusBadge";
 
 export function LandingShell() {
@@ -21,10 +22,17 @@ export function LandingShell() {
           Nawala
         </h1>
         <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-          AI-assisted travel listing and itinerary platform — Day 0 Walking
-          Skeleton.
+          Discover places across Indonesia, from temples and volcanoes to street
+          food and quiet stays.
         </p>
       </div>
+
+      <Link
+        href="/listings"
+        className="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
+      >
+        Explore listings
+      </Link>
 
       <BackendStatusBadge />
     </motion.section>
