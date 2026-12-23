@@ -23,3 +23,18 @@ export function validate(schema, input) {
   );
   throw new HttpError(400, "Validation failed", details);
 }
+
+/**
+ * Returns a wrapper for async handlers that need the database. Express 4 does not
+ * forward rejected promises to the error handler itself.
+ */
+export function dataRoute(db) {
+  return (handler) => async (req, res, next) => {
+    try {
+      if (!db) throw new HttpError(503, "Database unavailable");
+      await handler(req, res);
+    } catch (err) {
+      next(err);
+    }
+  };
+}

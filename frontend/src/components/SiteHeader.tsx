@@ -15,12 +15,14 @@ export function SiteHeader() {
           <Compass aria-hidden className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
           Nawala
         </Link>
-        <Link
-          href="/listings"
-          className="text-sm font-medium text-zinc-700 hover:text-emerald-700 dark:text-zinc-300 dark:hover:text-emerald-400"
-        >
-          Explore
-        </Link>
+        <div className="flex gap-6 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <Link href="/listings" className="hover:text-emerald-700 dark:hover:text-emerald-400">
+            Explore
+          </Link>
+          <Link href="/trips/new" className="hover:text-emerald-700 dark:hover:text-emerald-400">
+            Plan a trip
+          </Link>
+        </div>
       </nav>
     </header>
   );

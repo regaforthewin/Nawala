@@ -34,7 +34,8 @@ Base URL (Local): `http://localhost:5000`
 |---|---|
 | `GET /api/health` | Implemented |
 | `GET /api/listings`, `GET /api/listings/:slug`, `GET /api/listing-filters` | Implemented |
-| Everything else | Specified, not implemented |
+| `/api/itineraries` (create, read, update, replace items, delete) | Implemented |
+| `POST /api/itineraries/generate` | Specified, not implemented |
 
 ---
 
@@ -131,6 +132,7 @@ There are no accounts. Each itinerary has two private links, both of the form `/
 - The edit token is random and returned only on creation. The server stores just its hash, so a lost edit link cannot be recovered.
 - The view token is derived one-way from the edit token. It is returned to edit-link holders as `viewToken` and cannot be used to work out the edit token.
 - An unknown or malformed token returns `404`.
+- Every endpoint here can also return `503`.
 - Responses under `/api/itineraries` send `Cache-Control: no-store`. Tokens must not be logged.
 
 ### Types
@@ -178,7 +180,7 @@ Creates an empty itinerary.
 | `travelers` | Optional, 1–20, default `1` |
 | `budgetIdr` | Optional integer 0–2,000,000,000 or `null` |
 
-**`201 Created`** returns `CreatedItinerary`. **Errors:** `400`, `429`
+**`201 Created`** returns `CreatedItinerary`. **Errors:** `400`, `429` (more than 100 created per hour from one address)
 
 ### `GET /api/itineraries/:token`
 **`200 OK`** returns an `Itinerary`. **Errors:** `404`
@@ -215,8 +217,10 @@ Replaces every item in one transaction. Array order sets the order within each d
 | `title` | 1–160 characters; required without `listingId`, otherwise defaults to the listing name |
 | `note` | Optional, up to 1000 characters, or `null` |
 | `startTime` | Optional `HH:MM` or `null` |
-| `durationMinutes` | Optional, 1–1440, or `null` |
-| `estimatedCostIdr` | Optional integer 0–2,000,000,000 or `null` |
+| `durationMinutes` | Optional, 1–1440, or `null`; if omitted, taken from the listing |
+| `estimatedCostIdr` | Optional integer 0–2,000,000,000 or `null`; if omitted, estimated from the listing price and number of travelers |
+
+The estimate uses the middle of the price range, with two people per room for stays. Changing `travelers` later does not recalculate it.
 
 Item ids change on every replace; clients must use the ids in the response.
 

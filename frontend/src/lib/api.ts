@@ -52,6 +52,56 @@ export interface ListingFilters {
   tags: string[];
 }
 
+export interface ItineraryItem {
+  id: string;
+  dayNumber: number;
+  listing: ListingSummary | null;
+  title: string;
+  note: string | null;
+  startTime: string | null;
+  durationMinutes: number | null;
+  estimatedCostIdr: number | null;
+}
+
+export interface Itinerary {
+  access: "edit" | "view";
+  viewToken: string | null;
+  title: string;
+  source: "manual" | "ai";
+  startDate: string | null;
+  dayCount: number;
+  travelers: number;
+  budgetIdr: number | null;
+  estimatedTotalIdr: number;
+  items: ItineraryItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatedItinerary {
+  editToken: string;
+  itinerary: Itinerary;
+}
+
+export interface TripSettings {
+  title: string;
+  startDate: string | null;
+  dayCount: number;
+  travelers: number;
+  budgetIdr: number | null;
+}
+
+/** For a listing stop, omitted fields are filled in by the server. */
+export interface ItemInput {
+  dayNumber: number;
+  listingId?: string | null;
+  title?: string;
+  note?: string | null;
+  startTime?: string | null;
+  durationMinutes?: number | null;
+  estimatedCostIdr?: number | null;
+}
+
 export interface ApiErrorDetail {
   field: string;
   message: string;
@@ -102,7 +152,8 @@ export async function apiFetch<T>(
     );
   }
 
-  return (await response.json()) as T;
+  // 204 No Content has no body to parse.
+  return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
 /**
@@ -123,4 +174,44 @@ export async function getListing(slug: string): Promise<Listing> {
 
 export async function getListingFilters(): Promise<ListingFilters> {
   return apiFetch<ListingFilters>("/api/listing-filters");
+}
+
+const tripPath = (token: string) => `/api/itineraries/${encodeURIComponent(token)}`;
+
+export async function createTrip(settings: TripSettings): Promise<CreatedItinerary> {
+  return apiFetch<CreatedItinerary>("/api/itineraries", {
+    method: "POST",
+    body: JSON.stringify(settings),
+  });
+}
+
+export async function getTrip(token: string): Promise<Itinerary> {
+  return apiFetch<Itinerary>(tripPath(token), { cache: "no-store" });
+}
+
+export async function updateTrip(token: string, settings: TripSettings): Promise<Itinerary> {
+  return apiFetch<Itinerary>(tripPath(token), {
+    method: "PATCH",
+    body: JSON.stringify(settings),
+  });
+}
+
+export async function replaceTripItems(token: string, items: ItemInput[]): Promise<Itinerary> {
+  return apiFetch<Itinerary>(`${tripPath(token)}/items`, {
+    method: "PUT",
+    body: JSON.stringify({ items }),
+  });
+}
+
+export async function deleteTrip(token: string): Promise<void> {
+  return apiFetch<void>(tripPath(token), { method: "DELETE" });
+}
+
+/** Turns any request failure into a message for the user. */
+export function describeError(error: unknown): string {
+  if (!(error instanceof ApiError)) {
+    return "We could not reach the server. Please try again.";
+  }
+  const details = error.details.map(({ field, message }) => `${field}: ${message}`);
+  return details.length > 0 ? `${error.message} (${details.join("; ")})` : error.message;
 }

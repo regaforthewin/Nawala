@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { HttpError, validate } from "../errors.js";
+import { dataRoute, HttpError, validate } from "../errors.js";
 
 export const LISTING_TYPES = ["destination", "stay", "food", "activity"];
 const MAX_INT = 2_147_483_647;
@@ -27,7 +27,7 @@ const listQuery = z.strictObject({
   pageSize: queryInt(1, 50).default(12),
 });
 
-const SUMMARY_COLUMNS = `id, slug, type, name, summary, province, city, price_min_idr,
+export const SUMMARY_COLUMNS = `id, slug, type, name, summary, province, city, price_min_idr,
   price_max_idr, price_unit, duration_minutes, tags, image_url, image_credit`;
 
 export function toListingSummary(row) {
@@ -86,15 +86,7 @@ function buildFilter({ q, type, province, tag, maxPriceIdr }) {
 export function listingsRouter(db) {
   const router = Router();
 
-  // Express 4 does not forward rejected promises to the error handler itself.
-  const route = (handler) => async (req, res, next) => {
-    try {
-      if (!db) throw new HttpError(503, "Database unavailable");
-      await handler(req, res);
-    } catch (err) {
-      next(err);
-    }
-  };
+  const route = dataRoute(db);
 
   router.get(
     "/listings",

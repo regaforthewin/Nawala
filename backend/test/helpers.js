@@ -1,11 +1,33 @@
+import { randomBytes } from "node:crypto";
 import { migrate } from "../db/migrate.js";
 import { createApp } from "../src/app.js";
 import { openDatabase } from "../src/db.js";
 
+/**
+ * Opens an empty, migrated database: in-process by default, or a new schema on the
+ * server at TEST_DATABASE_URL, so test files can run side by side.
+ */
 export async function openTestDatabase() {
-  const db = await openDatabase("pglite:memory");
+  const serverUrl = process.env.TEST_DATABASE_URL;
+  if (!serverUrl) {
+    const db = await openDatabase("pglite:memory");
+    await migrate(db);
+    return db;
+  }
+
+  const schema = `test_${randomBytes(6).toString("hex")}`;
+  const url = new URL(serverUrl);
+  url.searchParams.set("options", `-c search_path=${schema}`);
+  const db = await openDatabase(url.href);
+  await db.exec(`CREATE SCHEMA ${schema}`);
   await migrate(db);
-  return db;
+  return {
+    ...db,
+    async close() {
+      await db.exec(`DROP SCHEMA ${schema} CASCADE`);
+      await db.close();
+    },
+  };
 }
 
 /** Serves the API on a free port. `request` returns { status, headers, body }. */

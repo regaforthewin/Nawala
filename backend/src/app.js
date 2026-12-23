@@ -2,13 +2,15 @@ import cors from "cors";
 import express from "express";
 import { isDatabaseUnavailable } from "./db.js";
 import { HttpError } from "./errors.js";
+import { itinerariesRouter } from "./routes/itineraries.js";
 import { listingsRouter } from "./routes/listings.js";
 
 /** Builds the API. `db` may be null, in which case data routes return 503. */
-export function createApp({ db, frontendUrl }) {
+export function createApp({ db, frontendUrl, trustProxy = false }) {
   const app = express();
+  app.set("trust proxy", trustProxy);
   app.disable("x-powered-by");
-  app.use(cors({ origin: frontendUrl }));
+  app.use(cors({ origin: frontendUrl, exposedHeaders: ["Retry-After"] }));
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
@@ -19,6 +21,7 @@ export function createApp({ db, frontendUrl }) {
   });
 
   app.use("/api", listingsRouter(db));
+  app.use("/api/itineraries", itinerariesRouter(db));
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });

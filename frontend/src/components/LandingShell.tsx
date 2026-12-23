@@ -27,12 +27,20 @@ export function LandingShell() {
         </p>
       </div>
 
-      <Link
-        href="/listings"
-        className="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
-      >
-        Explore listings
-      </Link>
+      <div className="flex flex-wrap justify-center gap-3 text-sm font-medium">
+        <Link
+          href="/trips/new"
+          className="rounded-lg bg-emerald-700 px-5 py-2.5 text-white hover:bg-emerald-800"
+        >
+          Plan a trip
+        </Link>
+        <Link
+          href="/listings"
+          className="rounded-lg border border-zinc-300 px-5 py-2.5 text-zinc-800 hover:border-emerald-700 dark:border-zinc-700 dark:text-zinc-200"
+        >
+          Explore listings
+        </Link>
+      </div>
 
       <BackendStatusBadge />
     </motion.section>

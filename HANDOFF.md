@@ -3,13 +3,13 @@
 > **Rule:** Every AI agent session MUST update this file before concluding so another session or model can resume seamlessly.
 
 ## Current Status
-- **Phase:** Step 3 of 6 — listing browse and detail pages implemented
-- **Active Branch:** `feat/listing-pages`, stacked on `feat/listings-api`, which is stacked on `feat/domain-schema-contract`. Merge the PRs in that order.
+- **Phase:** Step 4 of 6 — itinerary API and trip builder implemented
+- **Active Branch:** `feat/itineraries`. Branches are stacked; merge the PRs in this order: `feat/domain-schema-contract`, `feat/listings-api`, `feat/listing-pages`, `feat/itineraries`.
 - **Last Verified:** 2026-12-23
-  - Backend: `npm run check` and `npm test` (16 tests)
-  - Frontend: `npm run lint`, `npm test` (5 tests), `npm run build`
-  - Built app in headless Chromium: search, filters, pagination, back button, detail, not-found, mobile width, and backend stopped
-- **Not yet verified:** the `pg` driver against a real PostgreSQL server; the CI smoke test covers this on the first PR
+  - Backend: `npm run check` and `npm test` (30 tests), also through the `pg` driver against PGlite's wire-protocol server
+  - Frontend: `npm run lint`, `npm test` (8 tests), `npm run build`
+  - Built app in headless Chromium: listing pages, and creating, editing, sharing and deleting a trip, on desktop and mobile widths, including with the backend stopped
+- **Not yet verified:** a real PostgreSQL server; CI runs the tests and a smoke test against one on the first PR
 
 ---
 
@@ -29,6 +29,7 @@
 - [x] `frontend/.env.example` is no longer ignored by git, so the README setup works on a fresh clone
 - [x] Migration runner, 31 curated listings in four provinces, listings API, backend tests in CI
 - [x] `/listings` with search, filters and pagination in the URL, and `/listings/[slug]`
+- [x] Itinerary API with separate view and edit links, `/trips/new`, and the `/trips/[token]` builder
 
 ---
 
@@ -36,7 +37,7 @@
 1. ~~Schema and API contract~~ (`feat/domain-schema-contract`)
 2. ~~Database layer, seed data, listings API and backend tests~~ (`feat/listings-api`)
 3. ~~Listing browse and detail pages~~ (`feat/listing-pages`)
-4. Itinerary API and builder UI
+4. ~~Itinerary API and builder UI~~ (`feat/itineraries`)
 5. Gemini itinerary generation
 6. End-to-end checks, polish and deployment
 
@@ -47,7 +48,9 @@
 - Docker Hub timed out on this machine on 2026-12-23. `psql` here is a lerd shim that tries to download a PostGIS image; use PGlite for tests that need Postgres.
 - The `gh` CLI is not installed, so PRs must be opened on GitHub.
 - Seed prices and coordinates are estimates and need checking before launch. Listings have no photos yet, and the UI ignores `imageUrl` until they do.
-- `/listings/<unknown>` shows a not-found page with status `200` and a `noindex` tag, because Next.js has already started streaming.
+- `/listings/<unknown>` and `/trips/<unknown>` show a not-found page with status `200` and a `noindex` tag, because Next.js has already started streaming.
+- A lost edit link cannot be recovered, and trips are never deleted automatically.
+- Rate limits are kept in memory, so they reset on restart and apply per backend instance. Set `TRUST_PROXY` when deploying behind a proxy.
 - Frontend tests cover helper functions only; browser checks were run by hand.
 
 ---
@@ -56,5 +59,5 @@
 ```text
 Read AGENTS.md, HANDOFF.md, and API_CONTRACT.md first.
 Read frontend/AGENTS.md and the relevant guides in frontend/node_modules/next/dist/docs/ before writing Next.js code.
-Implement step 4 on a new branch `feat/itineraries`, stacked on `feat/listing-pages`: the itinerary endpoints in API_CONTRACT.md section 3 with tests, then a page to create a trip and `/trips/[token]` to edit it (edit link) or read it (view link). Never log tokens.
+Implement step 5 on a new branch `feat/ai-itineraries`, stacked on `feat/itineraries`: `POST /api/itineraries/generate` as specified in API_CONTRACT.md section 4, using the Gemini Interactions API in @google/genai, with tests that use a fake model, then an AI option on `/trips/new`. Verify it against the real service if GEMINI_API_KEY is set.
 ```

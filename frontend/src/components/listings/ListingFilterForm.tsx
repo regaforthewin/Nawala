@@ -1,12 +1,9 @@
 import Form from "next/form";
 import Link from "next/link";
+import { CONTROL, LABEL, PRIMARY_BUTTON } from "@/components/ui";
 import type { ListingFilters } from "@/lib/api";
 import { LISTING_TYPE_LABELS } from "@/lib/format";
 import { toQueryString, type ListingQuery } from "@/lib/listing-query";
-
-const CONTROL =
-  "mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
-const LABEL = "block text-xs font-medium text-zinc-700 dark:text-zinc-300";
 
 interface ListingFilterFormProps {
   query: ListingQuery;
@@ -83,7 +80,7 @@ export function ListingFilterForm({ query, filters }: ListingFilterFormProps) {
         <div className="flex items-center gap-4">
           <button
             type="submit"
-            className="h-10 rounded-lg bg-emerald-700 px-5 text-sm font-medium text-white hover:bg-emerald-800"
+            className={PRIMARY_BUTTON}
           >
             Search
           </button>
