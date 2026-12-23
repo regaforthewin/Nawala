@@ -35,7 +35,7 @@ Base URL (Local): `http://localhost:5000`
 | `GET /api/health` | Implemented |
 | `GET /api/listings`, `GET /api/listings/:slug`, `GET /api/listing-filters` | Implemented |
 | `/api/itineraries` (create, read, update, replace items, delete) | Implemented |
-| `POST /api/itineraries/generate` | Specified, not implemented |
+| `POST /api/itineraries/generate` | Implemented |
 
 ---
 
@@ -244,10 +244,10 @@ Generates and saves an itinerary with Google Gemini. The model may only choose f
 | `travelers` | Optional, 1–20, default `1` |
 | `budgetIdr` | Optional integer 0–2,000,000,000 or `null` |
 | `interests` | Optional, up to 10 tags |
-| `notes` | Optional, up to 500 characters; sent to Gemini |
+| `notes` | Optional, up to 500 characters, or `null`; sent to Gemini |
 | `language` | Optional `"id"` or `"en"`, default `"en"` |
 
-The request is synchronous and can take up to 60 seconds. Nothing is saved on failure.
+The request is synchronous and can take up to 60 seconds. Nothing is saved on failure, or if the client disconnects first. Days may be empty when a province has few listings, and the plan may exceed the budget, so clients should compare `estimatedTotalIdr` with `budgetIdr`.
 
 **`201 Created`** returns `CreatedItinerary` with `source: "ai"`.
-**Errors:** `400`, `429` (per-client limit or global daily limit), `502`, `503` (no Gemini API key configured)
+**Errors:** `400`, `429` (more than 20 per hour from one address, or the global daily limit), `502`, `503` (no Gemini API key configured)

@@ -5,8 +5,17 @@ import { HttpError } from "./errors.js";
 import { itinerariesRouter } from "./routes/itineraries.js";
 import { listingsRouter } from "./routes/listings.js";
 
-/** Builds the API. `db` may be null, in which case data routes return 503. */
-export function createApp({ db, frontendUrl, trustProxy = false }) {
+/**
+ * Builds the API. `db` and `planner` may be null, in which case the routes that need
+ * them return 503.
+ */
+export function createApp({
+  db,
+  frontendUrl,
+  trustProxy = false,
+  planner = null,
+  aiDailyLimit = 100,
+}) {
   const app = express();
   app.set("trust proxy", trustProxy);
   app.disable("x-powered-by");
@@ -21,7 +30,7 @@ export function createApp({ db, frontendUrl, trustProxy = false }) {
   });
 
   app.use("/api", listingsRouter(db));
-  app.use("/api/itineraries", itinerariesRouter(db));
+  app.use("/api/itineraries", itinerariesRouter(db, { planner, aiDailyLimit }));
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
@@ -39,6 +48,7 @@ function handleError(err, _req, res, next) {
   }
 
   if (err instanceof HttpError) {
+    if (err.retryAfter) res.set("Retry-After", String(err.retryAfter));
     res.status(err.status).json({
       error: err.message,
       ...(err.details && { details: err.details }),

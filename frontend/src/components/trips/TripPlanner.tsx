@@ -131,6 +131,12 @@ export function TripPlanner({ token, initialTrip }: TripPlannerProps) {
         )}
       </p>
 
+      {trip.source === "ai" && (
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          This trip started as an AI suggestion. Check opening hours and prices before you go.
+        </p>
+      )}
+
       {canEdit && trip.viewToken && open?.kind === "share" && (
         <section aria-label="Share" className={`mt-6 ${PANEL}`}>
           <ShareLinks editToken={token} viewToken={trip.viewToken} />

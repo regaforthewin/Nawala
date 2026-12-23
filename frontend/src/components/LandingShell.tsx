@@ -23,7 +23,7 @@ export function LandingShell() {
         </h1>
         <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
           Discover places across Indonesia, from temples and volcanoes to street
-          food and quiet stays.
+          food and quiet stays, and let AI turn them into a day-by-day plan.
         </p>
       </div>
 

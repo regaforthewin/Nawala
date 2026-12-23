@@ -2,6 +2,7 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { dataRoute, HttpError, validate } from "../errors.js";
+import { generateItinerary } from "../generation.js";
 import {
   findEditableItinerary,
   insertItinerary,
@@ -27,7 +28,7 @@ const text = (max) =>
     .refine((value) => !value.includes("\0"), "Contains an invalid character");
 
 /** Trip settings shared by manual and AI-generated itineraries. */
-export const tripFields = {
+const tripFields = {
   startDate: z.iso.date("Must be a date like 2027-01-31").nullable().optional(),
   travelers: int(1, 20),
   budgetIdr: int(0, MAX_IDR).nullable().optional(),
@@ -35,6 +36,15 @@ export const tripFields = {
 
 const fields = { title: text(120), dayCount: int(1, 14), ...tripFields };
 const createBody = z.strictObject({ ...fields, travelers: fields.travelers.default(1) });
+const generateBody = z.strictObject({
+  ...tripFields,
+  province: text(100),
+  dayCount: int(1, 7),
+  travelers: tripFields.travelers.default(1),
+  interests: z.array(text(50)).max(10, "Must have at most 10 interests").default([]),
+  notes: text(500).nullable().optional(),
+  language: z.enum(["en", "id"]).default("en"),
+});
 const patchBody = z
   .strictObject(fields)
   .partial()
@@ -106,7 +116,20 @@ async function resolveItems(tx, items, trip) {
   });
 }
 
-export function itinerariesRouter(db) {
+/** Limits requests per client address per hour. */
+function hourlyLimit(limit, message) {
+  return rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({ error: message });
+    },
+  });
+}
+
+export function itinerariesRouter(db, { planner, aiDailyLimit }) {
   const router = Router();
   const route = dataRoute(db);
 
@@ -117,15 +140,8 @@ export function itinerariesRouter(db) {
 
   // There are no accounts, so this is what stops a script filling the database. It is
   // generous because everyone on a campus network can share one address.
-  const createLimit = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: 100,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    handler: (_req, res) => {
-      res.status(429).json({ error: "Too many itineraries created. Try again later." });
-    },
-  });
+  const createLimit = hourlyLimit(100, "Too many itineraries created. Try again later.");
+  const generateLimit = hourlyLimit(20, "Too many AI plans requested. Try again later.");
 
   router.post(
     "/",
@@ -135,6 +151,31 @@ export function itinerariesRouter(db) {
       const { editToken } = await db.transaction((tx) =>
         insertItinerary(tx, { ...body, source: "manual" }),
       );
+      res.status(201).json({ editToken, itinerary: await readItinerary(db, editToken) });
+    }),
+  );
+
+  router.post(
+    "/generate",
+    // Checked before the limit, so a mistake in the form does not use up an attempt.
+    route(async (req, res, next) => {
+      if (!planner) throw new HttpError(503, "AI planning is not available");
+      res.locals.trip = validate(generateBody, req.body);
+      next();
+    }),
+    generateLimit,
+    route(async (_req, res) => {
+      const disconnected = new AbortController();
+      res.on("close", () => {
+        if (!res.writableEnded) disconnected.abort();
+      });
+      const editToken = await generateItinerary({
+        db,
+        planner,
+        dailyLimit: aiDailyLimit,
+        trip: res.locals.trip,
+        signal: disconnected.signal,
+      });
       res.status(201).json({ editToken, itinerary: await readItinerary(db, editToken) });
     }),
   );

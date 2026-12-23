@@ -2,6 +2,8 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
+// The backend gives up on an AI plan after 55 seconds.
+const GENERATE_TIMEOUT_MS = 65_000;
 
 export interface HealthResponse {
   status: "ok";
@@ -89,6 +91,17 @@ export interface TripSettings {
   dayCount: number;
   travelers: number;
   budgetIdr: number | null;
+}
+
+export interface GenerateTripInput {
+  province: string;
+  dayCount: number;
+  startDate: string | null;
+  travelers: number;
+  budgetIdr: number | null;
+  interests: string[];
+  notes: string | null;
+  language: "en" | "id";
 }
 
 /** For a listing stop, omitted fields are filled in by the server. */
@@ -182,6 +195,14 @@ export async function createTrip(settings: TripSettings): Promise<CreatedItinera
   return apiFetch<CreatedItinerary>("/api/itineraries", {
     method: "POST",
     body: JSON.stringify(settings),
+  });
+}
+
+export async function generateTrip(input: GenerateTripInput): Promise<CreatedItinerary> {
+  return apiFetch<CreatedItinerary>("/api/itineraries/generate", {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(GENERATE_TIMEOUT_MS),
   });
 }
 

@@ -31,17 +31,18 @@ export async function openTestDatabase() {
 }
 
 /** Serves the API on a free port. `request` returns { status, headers, body }. */
-export async function startApi(db) {
-  const app = createApp({ db, frontendUrl: "http://localhost:3000" });
+export async function startApi(db, options = {}) {
+  const app = createApp({ db, frontendUrl: "http://localhost:3000", ...options });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, "127.0.0.1", () => resolve(s));
   });
   const base = `http://127.0.0.1:${server.address().port}`;
 
   return {
-    async request(path, { method = "GET", json, body } = {}) {
+    async request(path, { method = "GET", json, body, signal } = {}) {
       const response = await fetch(base + path, {
         method,
+        signal,
         headers: { "Content-Type": "application/json" },
         body: json === undefined ? body : JSON.stringify(json),
       });

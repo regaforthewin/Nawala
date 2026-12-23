@@ -32,7 +32,7 @@ export function dataRoute(db) {
   return (handler) => async (req, res, next) => {
     try {
       if (!db) throw new HttpError(503, "Database unavailable");
-      await handler(req, res);
+      await handler(req, res, next);
     } catch (err) {
       next(err);
     }
